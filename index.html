@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>尚川 × AI 内容增长与贝叶斯赛马引擎 — 品牌专属交付方案</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-warm: #f3ede2;
+    --surface: #ffffff;
+    --ink: #1c1815;
+    --ink-2: #574f48;
+    --ink-3: #8a8076;
+    --border: #e6dfd2;
+
+    /* Shangchuan Culinary Heritage Palette */
+    --brand: #b93829;      /* 尚川暖朱红 */
+    --brand-soft: #fdf0ee;
+    --brand-border: #efc6c0;
+    --amber: #c97d22;      /* 酿造琥珀金 */
+    --amber-soft: #fdf5e7;
+    --sage: #4c7352;       /* 发酵自然绿 */
+    --sage-soft: #eef5ef;
+    --dark: #151210;
+
+    --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Nav */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(250, 247, 242, 0.9);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 13px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand-lock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .brand-seal {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--brand);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-name {
+    font-weight: 800;
+    font-size: 15.5px;
+  }
+
+  .brand-tag {
+    font-size: 11px;
+    color: var(--ink-3);
+    display: block;
+    line-height: 1.2;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .nav-links a {
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color 0.16s;
+  }
+
+  .nav-links a:hover { color: var(--brand); }
+
+  .nav-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-border);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  /* Hero */
+  .hero {
+    background:
+      radial-gradient(620px 320px at 84% 20%, rgba(185, 56, 41, 0.12), transparent 70%),
+      radial-gradient(500px 300px at 14% 85%, rgba(201, 125, 34, 0.12), transparent 70%),
+      var(--bg);
+    padding: 56px 24px 64px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) 360px;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-border);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 4.2vw, 48px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+
+  .hero h1 span { color: var(--brand); }
+
+  .hero-desc {
+    font-size: 15.5px;
+    color: var(--ink-2);
+    max-width: 620px;
+    margin-bottom: 26px;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+
+  .kpi-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    box-shadow: 0 2px 8px rgba(28, 24, 21, 0.03);
+  }
+
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+
+  .kpi-lbl {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 4px;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-main {
+    cursor: pointer;
+    border: none;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: transform 0.16s, opacity 0.16s;
+  }
+
+  .btn-main:hover { transform: translateY(-1px); opacity: 0.92; }
+
+  .btn-sub {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+
+  /* Flow Summary Card on Hero Right */
+  .hero-flow-card {
+    background: var(--dark);
+    color: #f7f4ef;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(21, 18, 16, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .hf-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f0b865;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .hf-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .hf-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--brand);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .hf-step strong {
+    display: block;
+    font-size: 13.5px;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+
+  .hf-step span {
+    font-size: 12px;
+    color: #b7afa6;
+    line-height: 1.45;
+  }
+
+  /* Section */
+  .sec {
+    padding: 68px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sec.warm { background: var(--bg-warm); }
+  .sec.dark {
+    background: var(--dark);
+    color: #f5f2ec;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .sec-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+  }
+
+  .sec-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .sec.dark .sec-kicker { color: #f0b865; }
+
+  .sec-title {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+
+  .sec-sub {
+    font-size: 14.5px;
+    color: var(--ink-2);
+    max-width: 700px;
+    margin-bottom: 28px;
+  }
+
+  .sec.dark .sec-sub { color: #b7afa6; }
+
+  /* 3 Core Capabilities Interactive Tabs */
+  .cap-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .cap-tab {
+    cursor: pointer;
+    text-align: left;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    transition: all 0.16s;
+  }
+
+  .cap-tab:hover { border-color: var(--brand-border); transform: translateY(-2px); }
+  .cap-tab.active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    box-shadow: 0 8px 24px rgba(185, 56, 41, 0.08);
+  }
+
+  .cap-tab-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand);
+    margin-bottom: 6px;
+  }
+
+  .cap-tab-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 5px;
+  }
+
+  .cap-tab-desc {
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+
+  .cap-stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 540px;
+    gap: 24px;
+    align-items: start;
+    box-shadow: 0 10px 30px rgba(28, 24, 21, 0.04);
+  }
+
+  .pipeline-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 22px;
+  }
+
+  .p-step {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .p-step-n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand);
+  }
+
+  .p-step-t {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 4px 0;
+  }
+
+  .p-step-d {
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  .sample-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+
+  .sample-btn {
+    cursor: pointer;
+    text-align: left;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    transition: all 0.15s;
+  }
+
+  .sample-btn:hover { border-color: var(--brand-border); }
+  .sample-btn.active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .sample-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--brand);
+  }
+
+  .sample-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 3px 0;
+  }
+
+  .sample-meta {
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  .player-shell {
+    background: var(--dark);
+    border-radius: 20px;
+    padding: 14px;
+    color: #fff;
+  }
+
+  .player-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .player-bar-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f0b865;
+    letter-spacing: 0.03em;
+  }
+
+  .sync-btn {
+    cursor: pointer;
+    border: 1px solid rgba(240, 184, 101, 0.45);
+    background: rgba(240, 184, 101, 0.14);
+    color: #f7d28d;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    transition: all 0.15s;
+  }
+
+  .sync-btn:hover {
+    background: #f0b865;
+    color: #151210;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .compare-grid.single {
+    grid-template-columns: minmax(0, 310px);
+    justify-content: center;
+  }
+
+  .video-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .col-label {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+  }
+
+  .col-label.ref {
+    background: rgba(255, 255, 255, 0.12);
+    color: #d6cfc6;
+  }
+
+  .col-label.out {
+    background: var(--brand);
+    color: #fff;
+  }
+
+  .player-frame {
+    aspect-ratio: 9 / 16;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .player-frame video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .player-foot {
+    padding: 10px 2px 2px;
+    font-size: 12px;
+    color: #cfc8be;
+  }
+
+  .player-foot strong {
+    display: block;
+    color: #fff;
+    font-size: 13.5px;
+    margin-bottom: 2px;
+  }
+
+  /* Bayesian Interactive Simulator */
+  .bayes-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .bayes-board {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 24px;
+  }
+
+  .round-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .round-btn {
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    color: #d6cfc6;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    transition: all 0.16s;
+  }
+
+  .round-btn.active {
+    background: #f0b865;
+    color: #151210;
+    border-color: #f0b865;
+  }
+
+  .arm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .arm-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+
+  .arm-item.winner {
+    border-color: rgba(240, 184, 101, 0.6);
+    background: rgba(240, 184, 101, 0.08);
+  }
+
+  .arm-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .arm-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .arm-badge {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #f0b865;
+  }
+
+  .bar-track {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d97757, #f0b865);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .arm-metrics {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #b7afa6;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bayes-explain {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bayes-explain h3 {
+    font-size: 18px;
+    color: #fff;
+  }
+
+  .bayes-point {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 3px solid #f0b865;
+    font-size: 13px;
+    color: #d6cfc6;
+  }
+
+  .bayes-point strong {
+    display: block;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+
+  /* SKU Matrix */
+  .sku-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .sku-pill {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  .sku-pill.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .sku-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .sku-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sku-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--brand);
+    font-weight: 700;
+  }
+
+  .sku-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .sku-cat {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .footer {
+    padding: 32px 24px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    background: var(--bg);
+  }
+
+  @media (max-width: 980px) {
+    .hero-inner, .cap-stage, .bayes-wrap { grid-template-columns: 1fr; }
+    .cap-tabs { grid-template-columns: 1fr; }
+    .pipeline-steps { grid-template-columns: repeat(2, 1fr); }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand-lock" href="#">
+        <span class="brand-seal">尚川</span>
+        <div>
+          <span class="brand-name">尚川与焙滋滋 — AI 内容增长引擎</span>
+          <span class="brand-tag">品牌专属资产隔离 · 飞书爆款迁移 · 频道蒸馏 · 贝叶斯赛马</span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="#capabilities">三大核心引擎</a>
+        <a href="#bayesian">贝叶斯赛马台</a>
+        <a href="#skus">34 个 SKU 资产矩阵</a>
+      </div>
+      <span class="nav-pill">品牌专属机密演示版</span>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">✦ 专属于尚川与焙滋滋的工业化内容中台</div>
+        <h1>从飞书爆款到<span>贝叶斯赛马</span>，<br />让 34 个 SKU 持续自动出爆品视频。</h1>
+        <p class="hero-desc">
+          专为尚川与焙滋滋搭建的独立内容增长工作台：上游直连飞书同类目爆款池自动筛选迁移，中游蒸馏头部美食/科普频道风格基因，下游支持实拍无字幕素材池混剪与 AI 全新重生成，并由贝叶斯赛马操作台按真实投放数据持续放大高 ROI 赢家组合。
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-val">34 个</div>
+            <div class="kpi-lbl">已建真值卡 SKU</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val">100%</div>
+            <div class="kpi-lbl">品牌规则独立隔离</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val">760+</div>
+            <div class="kpi-lbl">无字幕可混剪素材池</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val">3 变体</div>
+            <div class="kpi-lbl">单品贝叶斯并行赛马</div>
+          </div>
+        </div>
+
+        <div class="hero-btns">
+          <a class="btn-main" href="#capabilities">▶ 查看三大引擎与尚川真片</a>
+          <a class="btn-sub" href="#bayesian">体验贝叶斯赛马推演</a>
+        </div>
+      </div>
+
+      <div class="hero-flow-card">
+        <div class="hf-title">尚川专属闭环链路</div>
+        <div class="hf-step">
+          <div class="hf-num">01</div>
+          <div>
+            <strong>飞书爆款筛选与三轨迁移（A / B / C）</strong>
+            <span>路径 A 纯 AI 生成 · 路径 B AI 开头 + 混剪 · 路径 C 纯混剪，支持原片左右同屏对比。</span>
+          </div>
+        </div>
+        <div class="hf-step">
+          <div class="hf-num">02</div>
+          <div>
+            <strong>同类目频道风格蒸馏</strong>
+            <span>提炼历史食馆、老杨家等头部频道风格 DNA，一键复用到尚川 34 个 SKU。</span>
+          </div>
+        </div>
+        <div class="hf-step">
+          <div class="hf-num">03</div>
+          <div>
+            <strong>剧情带货跨品类迁移</strong>
+            <span>保留高铁反转爽剧等爆款情绪骨架，合法换品 + 后段实拍证言强转化。</span>
+          </div>
+        </div>
+        <div class="hf-step">
+          <div class="hf-num">04</div>
+          <div>
+            <strong>贝叶斯操作台数据回流迭代</strong>
+            <span>每轮投放数据反哺先验概率，自动淘汰低转化组合、加倍复制爆款基因。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="capabilities">
+    <div class="sec-inner">
+      <div class="sec-kicker">THREE CORE PRODUCTION ENGINES</div>
+      <h2 class="sec-title">三大核心内容生成能力（点选切换并播放尚川真实交付成片）</h2>
+      <p class="sec-sub">覆盖「飞书爆款三轨迁移（混剪 / AI 开头+混剪 / 纯 AI 生成）」「同类目频道风格蒸馏（历史食馆 / 老杨家）」「剧情带货跨品类迁移（高铁反转案例）」，全部已在尚川主力 SKU 跑通。</p>
+
+      <div class="cap-tabs" id="capTabs"></div>
+
+      <div class="cap-stage">
+        <div>
+          <div class="sec-kicker" id="stageKicker"></div>
+          <h3 style="font-size:22px;font-weight:800;margin-bottom:8px;" id="stageTitle"></h3>
+          <p style="font-size:14px;color:var(--ink-2);" id="stageDesc"></p>
+
+          <div class="pipeline-steps" id="stageSteps"></div>
+
+          <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;">
+            尚川真实交付样片（点击右侧即时播放）
+          </div>
+          <div class="sample-list" id="sampleList"></div>
+        </div>
+
+        <div class="player-shell">
+          <div class="player-bar">
+            <span class="player-bar-title" id="playerBarTitle">原片参考 vs 尚川交付成片（同屏对比）</span>
+            <button class="sync-btn" id="syncPlayBtn">▶ 同步对比播放</button>
+          </div>
+          <div class="compare-grid" id="compareGrid">
+            <div class="video-col" id="refCol">
+              <span class="col-label ref" id="refLabel">对标参考原片</span>
+              <div class="player-frame">
+                <video id="refVideo" controls playsinline preload="metadata"></video>
+              </div>
+            </div>
+            <div class="video-col">
+              <span class="col-label out" id="outLabel">尚川交付成片</span>
+              <div class="player-frame">
+                <video id="capVideo" controls playsinline preload="metadata"></video>
+              </div>
+            </div>
+          </div>
+          <div class="player-foot">
+            <strong id="capVideoTitle">尚川交付样片</strong>
+            <span id="capVideoMeta">9:16 商业发版带字幕成片</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec dark" id="bayesian">
+    <div class="sec-inner">
+      <div class="sec-kicker">BAYESIAN RACING WORKBENCH</div>
+      <h2 class="sec-title">贝叶斯动态赛马操作台：用概率论替代“拍脑袋赌爆款”</h2>
+      <p class="sec-sub">以尚川贵州红酸汤（V20）真实 3 组赛马变体为例，点击下方轮次按钮，直观演示贝叶斯操作台如何在小预算测试中快速识别赢家并指挥下一轮混剪/重生成。</p>
+
+      <div class="bayes-wrap">
+        <div class="bayes-board">
+          <div class="round-bar" id="roundBar">
+            <button class="round-btn active" data-round="0">初始先验（开跑前）</button>
+            <button class="round-btn" data-round="1">第 1 轮回流（小预算测钩子）</button>
+            <button class="round-btn" data-round="2">第 2 轮更新（预算向赢家倾斜）</button>
+            <button class="round-btn" data-round="3">第 3 轮裂变（锁死赢家混剪放量）</button>
+          </div>
+          <div class="arm-list" id="armList"></div>
+        </div>
+
+        <div class="bayes-explain">
+          <h3>为什么客户最看重贝叶斯操作台？</h3>
+          <div class="bayes-point">
+            <strong>1. 不赌单一创意，天然多臂赛马</strong>
+            同一 SKU 一次产出「痛点反差 / 高食欲种草 / 快手懒人食谱」3 条差异化变体，初始均分探索预算，彻底告别单条拍砸全盘皆输。
+          </div>
+          <div class="bayes-point">
+            <strong>2. 实时更新后验胜率，自动止损</strong>
+            每跑完一轮千川/信息流消耗，把 3s 留存、点击率与 ROI 灌回操作台，自动计算各组合的胜出后验概率，低效变体立刻停投止损。
+          </div>
+          <div class="bayes-point">
+            <strong>3. 反哺下一轮混剪与 AI 重生成</strong>
+            一旦锁定赢家基因（例如「高食欲种草官 + 烟火大锅画面」），系统直接调取无字幕素材池 10 分钟裂变 5 条微变体继续放量，越投成本越低。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec warm" id="skus">
+    <div class="sec-inner">
+      <div class="sec-kicker">SHANGCHUAN &amp; BEIZIZI ASSET COVERAGE</div>
+      <h2 class="sec-title">尚川与焙滋滋 34 个 SKU 真值资产全覆盖</h2>
+      <p class="sec-sub">每个 SKU 均已建立独立「产品信息真值卡」（唯一事实源），严格隔离相似单品包装与卖点（如 V17 甜酒曲与 V36 植物甜酒曲零混淆），随时可一键启动爆款迁移或赛马裂变。</p>
+
+      <div class="sku-filters" id="skuFilters">
+        <button class="sku-pill active" data-group="all">全部 34 个 SKU</button>
+        <button class="sku-pill" data-group="ferment">发酵菌种 / 酒曲 / 腐乳</button>
+        <button class="sku-pill" data-group="seasoning">复合调味 / 腌料 / 汤底</button>
+        <button class="sku-pill" data-group="baking">烘焙酵母 / 预拌粉 / 甜品</button>
+      </div>
+      <div class="sku-grid" id="skuGrid"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    尚川与焙滋滋品牌专属交付展示页 · 品牌资产 100% 独立隔离 · 支持一键发布为加密公网链接供品牌方高层审阅
+  </footer>
+
+<script>
+const CAPABILITIES = [
+  {
+    id: "feishu",
+    num: "ENGINE 01",
+    shortTitle: "飞书同类目爆款筛选与三轨迁移",
+    shortDesc: "路径 A 纯 AI 生成 ｜ 路径 B 开头+混剪 ｜ 路径 C 纯混剪",
+    kicker: "01 / FEISHU VIRAL SCREENING & 3-TRACK MIGRATION",
+    title: "飞书同类目爆款筛选与三轨迁移（路径 A 纯 AI / 路径 B 开头+混剪 / 路径 C 纯混剪）",
+    desc: "直连飞书同类目爆款素材表，筛选高完播与高成交对标视频后，按新品实拍存量与投放节奏灵活切换三条交付路径。路径 A 支持「对标参考原片 vs 纯 AI 生成成片」同屏直观对比，让商家一眼看懂复刻还原度与换品效果。",
+    steps: [
+      { n: "前置筛选", t: "飞书爆款池初筛", d: "锁定同类目高互动/高成交原片，自动过滤低质素材并对齐尚川真值卡。" },
+      { n: "路径 A", t: "纯 AI 生成（同屏可对比）", d: "零实拍也能启动，全片 AI 复刻爆款情绪骨架与镜头节奏，原片成片一目了然。" },
+      { n: "路径 B", t: "AI 开头 + 实拍混剪", d: "AI 强吸睛钩子抓前 3 秒留存，中后段接真实高食欲实拍素材稳转化。" },
+      { n: "路径 C", t: "纯混剪（极速低成本）", d: "复用无字幕实拍素材池 + AI 配音重组，低成本高频测新钩子放量。" }
+    ],
+    samples: [
+      {
+        tag: "路径 A · 纯 AI 生成（含原片对比）",
+        name: "纯 AI 生成案例 1（对标原片 vs 交付成片）",
+        meta: "左侧为飞书筛选参考视频，右侧为全 AI 生成交付成片",
+        refLabel: "飞书对标参考视频",
+        outLabel: "路径 A · 纯 AI 生成成片",
+        refUrl: "assets/videos/e1_a_ref.mp4",
+        url: "assets/videos/e1_a_out.mp4",
+        poster: "assets/poster_a.jpg"
+      },
+      {
+        tag: "路径 B · 开头 + 混剪",
+        name: "AI 强钩子开头 + 高食欲实拍混剪",
+        meta: "前段 AI 抓取注意力，中后段实拍建立真实食欲与信任",
+        outLabel: "路径 B · 开头+混剪成片",
+        url: "assets/videos/e1_b_out.mp4"
+      },
+      {
+        tag: "路径 C · 纯混剪",
+        name: "无字幕实拍素材池 · 纯混剪成片",
+        meta: "极速复用已有实拍镜头，换钩子与口播低成本裂变",
+        outLabel: "路径 C · 纯混剪成片",
+        url: "assets/videos/e1_c_out.mp4"
+      }
+    ]
+  },
+  {
+    id: "channel",
+    num: "ENGINE 02",
+    shortTitle: "同类目频道风格蒸馏",
+    shortDesc: "含参考原片对比：历史食馆频道（CH01）｜ 老杨家频道（CH02）",
+    kicker: "02 / CHANNEL STYLE DNA DISTILLATION",
+    title: "同类目头部频道风格蒸馏（历史食馆 / 老杨家参考原片同屏对比）",
+    desc: "批量拆解垂类头部账号的多条高赞样片，蒸馏出可跨单品复用的「频道风格 DNA」。下方每条案例均附带对应频道原始参考片，左右同屏直观呈现“原频道韵味 100% 保留、品牌商品 100% 切换为尚川”的工业化迁移效果。",
+    steps: [
+      { n: "Step 1", t: "多片规律蒸馏", d: "批量解析历史食馆（29 条）与老杨家（60 条）爆款结构与叙事节奏。" },
+      { n: "Step 2", t: "历史食馆 DNA", d: "古今穿越趣味科普 + 历史典故引出尚川发酵/调味真值卖点。" },
+      { n: "Step 3", t: "老杨家 DNA", d: "经典木桌 POV 视角 / 农村大场面古法开场，拉满居家烟火气与信任感。" },
+      { n: "Step 4", t: "一母版复用 34 品", d: "频道 DNA 一次蒸馏入库，尚川旗下任意新老 SKU 一键套用。" }
+    ],
+    samples: [
+      {
+        tag: "历史食馆频道 · 原片对比",
+        name: "V20 尚川贵州红酸汤 · 历史食馆频道迁移成片",
+        meta: "左侧为历史食馆原始样片，右侧为尚川红酸汤历史食馆风格完整成片",
+        refLabel: "历史食馆 · 原始参考片",
+        outLabel: "尚川 V20 · 历史食馆迁移版",
+        refUrl: "assets/videos/e2_ch01_ref.mp4",
+        url: "assets/videos/e2_ch01_out.mp4"
+      },
+      {
+        tag: "老杨家频道 · 原片对比",
+        name: "V20 尚川贵州红酸汤 · 老杨家农村大场面古法开场",
+        meta: "左侧为老杨家原始样片（老杨家 12），右侧为尚川红酸汤农村大场面古法迁移版",
+        refLabel: "老杨家频道 · 原始参考片",
+        outLabel: "尚川 V20 · 农村古法迁移版",
+        refUrl: "assets/videos/e2_ch02_ref.mp4",
+        url: "assets/videos/e2_ch02_out.mp4"
+      }
+    ]
+  },
+  {
+    id: "drama",
+    num: "ENGINE 03",
+    shortTitle: "剧情带货迁移（高铁案例）",
+    shortDesc: "含参考原片对比：前 70% 情绪反转爽剧 + 后 30% 实拍信任证言",
+    kicker: "03 / VIRAL DRAMA CROSS-CATEGORY MIGRATION",
+    title: "爆款剧情带货跨品类迁移（高铁被叫阿姨反转爽剧 · 原片对比）",
+    desc: "将美妆/护肤高转化赛道的爆款反转短剧，按第一性原理合法跨品类迁移至尚川食品：左侧可看原始反转短剧参考片段，右侧为尚川甜酒曲 V2 精修交付成片——100% 保留情绪张力，100% 合规归因并无缝衔接实拍甜酒酿证言。",
+    steps: [
+      { n: "Step 1", t: "情绪同构 & 合规归因", d: "保留“羞辱→触发→坚持→惊艳反杀”骨架，合法降维为暖胃养气色生活方式。" },
+      { n: "Step 2", t: "2K 三栏同脸演进链", d: "基准图锁脸递进蜕变 + 16:9 宽幅空景 + 美食“拔勺定律”根治 AI 穿帮。" },
+      { n: "Step 3", t: "前 70% 剧情 + 后 30% 实拍", d: "高完播反转剧情抓人，后段实拍酿造与成品画面打消购买顾虑。" },
+      { n: "Step 4", t: "五重共振转化封装", d: "对白 + 口播 + 花字 + 角标 + 多包画面五重锁定利益点，配 4 幕侧链配乐。" }
+    ],
+    samples: [
+      {
+        tag: "高铁反转案例 · 原片对比",
+        name: "V17 尚川甜酒曲 · 高铁被叫阿姨反转爽剧 + 实拍混剪",
+        meta: "左侧为完整爆款参考原片，右侧为尚川甜酒曲 V2 精修交付成片",
+        refLabel: "爆款剧情 · 参考原片",
+        outLabel: "尚川 V17 · 甜酒曲迁移成片",
+        refUrl: "assets/videos/e3_drama_ref.mp4",
+        url: "assets/videos/e3_drama_out.mp4"
+      }
+    ]
+  }
+];
+
+const BAYES_ROUNDS = [
+  {
+    arms: [
+      { name: "变体 A：痛点反差主妇（怕麻烦/怕踩雷钩子）", prob: 33, budget: "33%", metrics: "先验 Beta(1,1) · 均匀探索起步", winner: false },
+      { name: "变体 B：高食欲种草官（热锅沸腾视觉钩子）", prob: 34, budget: "34%", metrics: "先验 Beta(1,1) · 均匀探索起步", winner: false },
+      { name: "变体 C：快手懒人食谱官（一袋三菜效率钩子）", prob: 33, budget: "33%", metrics: "先验 Beta(1,1) · 均匀探索起步", winner: false }
+    ]
+  },
+  {
+    arms: [
+      { name: "变体 A：痛点反差主妇", prob: 26, budget: "25%", metrics: "3s留存 41% · CTR 2.4% · 保持观察", winner: false },
+      { name: "变体 B：高食欲种草官", prob: 52, budget: "55%", metrics: "3s留存 56% · CTR 3.9% · 后验概率跃升", winner: true },
+      { name: "变体 C：快手懒人食谱官", prob: 22, budget: "20%", metrics: "3s留存 38% · CTR 2.1% · 预算开始收缩", winner: false }
+    ]
+  },
+  {
+    arms: [
+      { name: "变体 A：痛点反差主妇", prob: 18, budget: "15%", metrics: "ROI 1.8 · 降权保留长尾", winner: false },
+      { name: "变体 B：高食欲种草官", prob: 74, budget: "75%", metrics: "ROI 3.2 · 锁定主胜率组合，触发混剪微变体", winner: true },
+      { name: "变体 C：快手懒人食谱官", prob: 8, budget: "10%（准备止损）", metrics: "ROI 1.2 · 置信区间落后，自动触发淘汰预警", winner: false }
+    ]
+  },
+  {
+    arms: [
+      { name: "变体 A：痛点反差主妇", prob: 9, budget: "停投归档", metrics: "经验写入先验库，避免后续重复试错", winner: false },
+      { name: "变体 B：高食欲种草官（衍生 5 条混剪放量版）", prob: 89, budget: "90% 放量预算", metrics: "ROI 3.4+ · 调取无字幕素材池 10 分钟裂变 5 条微变体持续收割", winner: true },
+      { name: "变体 C：快手懒人食谱官", prob: 2, budget: "已自动止损", metrics: "节省 70%+ 无效试错消耗", winner: false }
+    ]
+  }
+];
+
+const SKUS = [
+  { code: "V13", name: "豆腐王葡萄糖酸内脂", group: "ferment", cat: "传统发酵 / 凝固剂" },
+  { code: "V14", name: "尚川耐高糖酵母", group: "baking", cat: "烘焙酵母" },
+  { code: "V15", name: "焙滋滋新奥尔良烤翅腌料", group: "seasoning", cat: "复合调味腌料" },
+  { code: "V16", name: "焙滋滋小苏打", group: "baking", cat: "居家烘焙" },
+  { code: "V17", name: "尚川甜酒曲（常规2g）", group: "ferment", cat: "发酵酒曲" },
+  { code: "V18", name: "尚川果酒酵母", group: "ferment", cat: "发酵酒曲" },
+  { code: "V19", name: "尚川纳豆乳酸菌", group: "ferment", cat: "发酵菌种" },
+  { code: "V20", name: "尚川贵州红酸汤", group: "seasoning", cat: "地域风味汤底" },
+  { code: "V21", name: "焙滋滋亚麻籽芝麻盐", group: "seasoning", cat: "健康调味" },
+  { code: "V22", name: "焙滋滋炖牛羊肉料包", group: "seasoning", cat: "复合炖煮料包" },
+  { code: "V23", name: "焙滋滋五指毛桃盐焗鸡粉", group: "seasoning", cat: "复合调味腌料" },
+  { code: "V24", name: "焙滋滋法式黑椒牛排腌料", group: "seasoning", cat: "复合调味腌料" },
+  { code: "V25", name: "焙滋滋欧芹大蒜盐", group: "seasoning", cat: "健康调味" },
+  { code: "V26", name: "焙滋滋蒜香椒盐粉", group: "seasoning", cat: "复合调味" },
+  { code: "V27", name: "尚川常温酸奶发酵菌", group: "ferment", cat: "发酵菌种" },
+  { code: "V28", name: "尚川酸奶发酵菌（需酸奶机）", group: "ferment", cat: "发酵菌种" },
+  { code: "V29", name: "尚川开菲尔常温酸奶发酵菌", group: "ferment", cat: "发酵菌种" },
+  { code: "V30", name: "尚川脆皮油条膨松剂", group: "baking", cat: "面点膨松剂" },
+  { code: "V31", name: "尚川老面味发酵粉", group: "baking", cat: "面点发酵" },
+  { code: "V32", name: "尚川无铝双效泡打粉", group: "baking", cat: "烘焙膨松" },
+  { code: "V33", name: "尚川高钙松饼粉捏捏袋", group: "baking", cat: "烘焙预拌粉" },
+  { code: "V34", name: "尚川泡菜乳酸菌", group: "ferment", cat: "发酵菌种" },
+  { code: "V35", name: "尚川酸菜发酵菌", group: "ferment", cat: "发酵菌种" },
+  { code: "V36", name: "尚川植物甜酒曲（辣蓼草）", group: "ferment", cat: "发酵酒曲" },
+  { code: "V37", name: "尚川腐乳曲粉", group: "ferment", cat: "发酵曲粉" },
+  { code: "V38", name: "尚川盐卤水豆腐凝固剂", group: "ferment", cat: "传统发酵 / 凝固剂" },
+  { code: "V39", name: "尚川低糖干酵母", group: "baking", cat: "烘焙酵母" },
+  { code: "V40", name: "尚川高钙蒸蛋糕粉捏捏袋", group: "baking", cat: "烘焙预拌粉" },
+  { code: "V41", name: "尚川进口面包酵母", group: "baking", cat: "烘焙酵母" },
+  { code: "V42", name: "尚川白凉粉", group: "baking", cat: "居家甜品" },
+  { code: "V43", name: "尚川冰淇淋粉", group: "baking", cat: "居家甜品" },
+  { code: "V44", name: "尚川果蔬酵素常温发酵菌", group: "ferment", cat: "发酵菌种" },
+  { code: "V45", name: "尚川拉面王拉面剂", group: "baking", cat: "面点改良" },
+  { code: "V46", name: "尚川大米面包预拌粉", group: "baking", cat: "烘焙预拌粉" }
+];
+
+let activeCapId = "feishu";
+let activeSampleIdx = 0;
+
+const capTabs = document.getElementById("capTabs");
+const stageKicker = document.getElementById("stageKicker");
+const stageTitle = document.getElementById("stageTitle");
+const stageDesc = document.getElementById("stageDesc");
+const stageSteps = document.getElementById("stageSteps");
+const sampleList = document.getElementById("sampleList");
+const capVideo = document.getElementById("capVideo");
+const refVideo = document.getElementById("refVideo");
+const refCol = document.getElementById("refCol");
+const compareGrid = document.getElementById("compareGrid");
+const refLabel = document.getElementById("refLabel");
+const outLabel = document.getElementById("outLabel");
+const playerBarTitle = document.getElementById("playerBarTitle");
+const syncPlayBtn = document.getElementById("syncPlayBtn");
+const capVideoTitle = document.getElementById("capVideoTitle");
+const capVideoMeta = document.getElementById("capVideoMeta");
+
+syncPlayBtn.addEventListener("click", () => {
+  if (refCol.style.display !== "none" && refVideo.src) {
+    refVideo.currentTime = 0;
+    capVideo.currentTime = 0;
+    refVideo.muted = true; // Avoid audio clash; keep output audio on
+    capVideo.muted = false;
+    refVideo.play().catch(() => {});
+    capVideo.play().catch(() => {});
+  } else {
+    capVideo.currentTime = 0;
+    capVideo.play().catch(() => {});
+  }
+});
+
+function videoUrl(file) {
+  return "/videos/" + encodeURIComponent(file);
+}
+
+function renderCapabilities(autoPlay = false) {
+  capTabs.innerHTML = CAPABILITIES.map((c) => `
+    <button class="cap-tab ${c.id === activeCapId ? "active" : ""}" data-cap="${c.id}">
+      <div class="cap-tab-num">${c.num}</div>
+      <div class="cap-tab-title">${c.shortTitle}</div>
+      <div class="cap-tab-desc">${c.shortDesc}</div>
+    </button>
+  `).join("");
+
+  capTabs.querySelectorAll(".cap-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCapId = btn.dataset.cap;
+      activeSampleIdx = 0;
+      renderCapabilities(false);
+    });
+  });
+
+  const cap = CAPABILITIES.find((c) => c.id === activeCapId);
+  stageKicker.textContent = cap.kicker;
+  stageTitle.textContent = cap.title;
+  stageDesc.textContent = cap.desc;
+
+  stageSteps.innerHTML = cap.steps.map((s) => `
+    <div class="p-step">
+      <div class="p-step-n">${s.n}</div>
+      <div class="p-step-t">${s.t}</div>
+      <div class="p-step-d">${s.d}</div>
+    </div>
+  `).join("");
+
+  sampleList.innerHTML = cap.samples.map((s, idx) => `
+    <button class="sample-btn ${idx === activeSampleIdx ? "active" : ""}" data-idx="${idx}">
+      <div class="sample-tag">${s.tag}</div>
+      <div class="sample-name">${s.name}</div>
+      <div class="sample-meta">${s.meta}</div>
+    </button>
+  `).join("");
+
+  sampleList.querySelectorAll(".sample-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeSampleIdx = Number(btn.dataset.idx);
+      renderCapabilities(true);
+    });
+  });
+
+  const cur = cap.samples[activeSampleIdx];
+  refVideo.pause();
+  capVideo.pause();
+
+  if (cur.refUrl) {
+    refCol.style.display = "flex";
+    compareGrid.classList.remove("single");
+    refLabel.textContent = cur.refLabel || "对标参考原片";
+    outLabel.textContent = cur.outLabel || "尚川交付成片";
+    playerBarTitle.textContent = "原片参考 vs 尚川交付成片（左右同屏对比）";
+    syncPlayBtn.style.display = "inline-flex";
+    refVideo.src = cur.refUrl;
+  } else {
+    refCol.style.display = "none";
+    compareGrid.classList.add("single");
+    refVideo.removeAttribute("src");
+    outLabel.textContent = cur.outLabel || "尚川交付成片";
+    playerBarTitle.textContent = "尚川交付成片播放";
+    syncPlayBtn.style.display = "none";
+  }
+
+  if (cur.poster) {
+    capVideo.setAttribute("poster", cur.poster);
+  } else {
+    capVideo.removeAttribute("poster");
+  }
+  capVideo.src = cur.url || videoUrl(cur.file);
+  capVideoTitle.textContent = cur.name;
+  capVideoMeta.textContent = `${cur.tag} · ${cur.meta}`;
+  if (autoPlay) capVideo.play().catch(() => {});
+}
+
+// Bayesian Simulator
+const roundBar = document.getElementById("roundBar");
+const armList = document.getElementById("armList");
+function renderBayes(roundIdx) {
+  roundBar.querySelectorAll(".round-btn").forEach((b) =>
+    b.classList.toggle("active", Number(b.dataset.round) === roundIdx)
+  );
+  const data = BAYES_ROUNDS[roundIdx];
+  armList.innerHTML = data.arms.map((a) => `
+    <div class="arm-item ${a.winner ? "winner" : ""}">
+      <div class="arm-top">
+        <div class="arm-name">${a.name}</div>
+        <span class="arm-badge">胜出后验概率 ${a.prob}%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${a.prob}%"></div>
+      </div>
+      <div class="arm-metrics">
+        <span>建议预算分配：<strong>${a.budget}</strong></span>
+        <span>${a.metrics}</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+roundBar.querySelectorAll(".round-btn").forEach((btn) => {
+  btn.addEventListener("click", () => renderBayes(Number(btn.dataset.round)));
+});
+
+// SKU Matrix
+const skuFilters = document.getElementById("skuFilters");
+const skuGrid = document.getElementById("skuGrid");
+function renderSkus(group = "all") {
+  skuFilters.querySelectorAll(".sku-pill").forEach((b) =>
+    b.classList.toggle("active", b.dataset.group === group)
+  );
+  const list = group === "all" ? SKUS : SKUS.filter((s) => s.group === group);
+  skuGrid.innerHTML = list.map((s) => `
+    <div class="sku-card">
+      <div class="sku-code">${s.code}</div>
+      <div class="sku-name">${s.name}</div>
+      <div class="sku-cat">${s.cat}</div>
+    </div>
+  `).join("");
+}
+
+skuFilters.querySelectorAll(".sku-pill").forEach((btn) => {
+  btn.addEventListener("click", () => renderSkus(btn.dataset.group));
+});
+
+renderCapabilities(false);
+renderBayes(0);
+renderSkus("all");
+</script>
+</body>
+</html>
